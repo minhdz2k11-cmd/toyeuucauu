@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7c6d8">
+<title>A Little Love Letter ♡</title>
+<style>
+:root{--pink:#e98eae;--deep:#a94f72;--paper:#fffdf9;--ink:#795263}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Times New Roman","Liberation Serif",serif;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#ffeaf2 0,#f8cddd 48%,#eeb5cc 100%)}
+button,input{font:inherit}
+
+/* MÀN HÌNH MẬT KHẨU MỚI (THEO ẢNH MẪU) */
+#lockScreen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:linear-gradient(145deg,#fbd8e5,#f4bfd4 55%,#fce7ef)}
+.lock-box{width:min(680px,96vw);background:linear-gradient(135deg,#f87ca5,#f16493);border-radius:26px;padding:26px;display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;box-shadow:0 22px 55px #b8446c55;border:2px solid #ffffff55;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.lock-photo{width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px #8c234840;background:#ffd6e5}
+.lock-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.lock-pad-area{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 4px}
+.lock-badge{width:34px;height:34px;border-radius:50%;background:#ffffff55;color:#e84a7f;display:grid;place-items:center;font-size:15px;margin-bottom:10px;box-shadow:0 4px 10px #b9366325}
+.lock-title{font-size:16px;font-weight:600;letter-spacing:.3px;margin:0 0 12px;color:#fff}
+.pin-dots{display:flex;gap:11px;justify-content:center;margin-bottom:20px;min-height:14px}
+.pin-dot{width:11px;height:11px;border-radius:50%;border:1.6px solid #fff;background:transparent;transition:transform .15s,background .15s}
+.pin-dot.filled{background:#fff;transform:scale(1.12)}
+.pin-dots.shake{animation:shakePin .35s ease}
+@keyframes shakePin{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-5px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,56px);gap:13px 16px;justify-content:center;align-items:center}
+.key-btn{width:56px;height:56px;border-radius:50%;border:1.4px solid #ffffff66;background:#ffffff1c;color:#fff;font-size:21px;font-weight:500;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .1s;user-select:none;-webkit-tap-highlight-color:transparent}
+.key-btn:hover{background:#ffffff35}
+.key-btn:active{transform:scale(.92);background:#ffffff55}
+.key-empty{width:56px;height:56px}
+.key-del{width:56px;height:56px;border:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .1s,opacity .15s;user-select:none}
+.key-del:hover{opacity:.85}
+.key-del:active{transform:scale(.9)}
+.key-del svg{width:24px;height:24px;fill:#fff}
+#error{min-height:18px;margin-top:12px;color:#fff6f9;font-size:12.5px;font-weight:500}
+@media(max-width:620px){
+  .lock-box{grid-template-columns:1fr;max-width:360px;padding:20px 18px;gap:16px}
+  .lock-photo{aspect-ratio:16/10;max-height:175px}
+  .keypad{grid-template-columns:repeat(3,52px);gap:10px 14px}
+  .key-btn,.key-empty,.key-del{width:52px;height:52px;font-size:19px}
+}
+
+.pink-btn{border:0;border-radius:30px;padding:12px 27px;background:linear-gradient(135deg,#e88eae,#cb6d94);color:white;cursor:pointer;box-shadow:0 7px 18px #c46a8b44;transition:.2s}
+.pink-btn:hover{transform:translateY(-2px)}
+
+/* Sân khấu */
+#main{display:none;min-height:100vh;position:relative;padding:38px 16px 70px;text-align:center;isolation:isolate}
+.intro{position:relative;z-index:2;margin:0 auto 26px}
+.intro h1{font-size:clamp(25px,5vw,39px);font-weight:normal;margin:0 0 9px;color:#9d526f}
+.intro p{margin:0;font-size:14px;color:#9c647b}
+.stage{position:relative;width:min(760px,100%);min-height:490px;margin:0 auto;display:grid;place-items:center;perspective:1200px}
+/* Phong bì */
+.envelope-wrap{position:relative;width:230px;height:155px;z-index:5;cursor:pointer;transition:opacity .65s,transform .8s}
+.envelope-wrap.hide{opacity:0;transform:translateY(40px) scale(.8);pointer-events:none}
+.envelope{position:absolute;inset:0;border-radius:5px;background:#e77da4;box-shadow:0 17px 35px #9e547344;overflow:visible}
+.env-back{position:absolute;inset:0;background:#db729a;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);border-radius:5px}
+.env-left{position:absolute;inset:0;background:#ee9bb8;clip-path:polygon(0 0,50% 56%,0 100%);z-index:3}
+.env-right{position:absolute;inset:0;background:#e88cad;clip-path:polygon(100% 0,50% 56%,100% 100%);z-index:3}
+.env-bottom{position:absolute;inset:0;background:#f3b1c7;clip-path:polygon(0 100%,50% 48%,100% 100%);z-index:4}
+.env-flap{position:absolute;inset:0;background:#f7c6d8;clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transform:rotateX(0);transition:transform .95s cubic-bezier(.2,.75,.25,1);z-index:6;backface-visibility:visible}
+.envelope-wrap.open .env-flap{transform:rotateX(180deg);z-index:1}
+.seal{position:absolute;z-index:7;left:50%;top:55%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#c85f89;color:#fff;font-size:20px;box-shadow:0 3px 8px #91405e55;transition:opacity .3s}
+.envelope-wrap.open .seal{opacity:0}
+.env-hint{position:absolute;top:calc(100% + 18px);left:0;width:100%;font-size:13px;color:#9e5b78;white-space:nowrap}
+/* Lá thư */
+.letter-card{position:absolute;width:min(440px,88vw);min-height:280px;padding:35px 30px 28px;background:var(--paper);border:1px solid #f4e8e9;box-shadow:0 16px 42px #9b597333,0 3px 8px #a45d7522;transform:translateY(55px) scale(.75) rotateX(-12deg);opacity:0;visibility:hidden;transition:transform 1s cubic-bezier(.2,.75,.25,1),opacity .8s,visibility .8s;z-index:3}
+.letter-card:before,.letter-card:after{content:"";position:absolute;inset:8px;border:1px solid #f2e3e5;pointer-events:none}
+.letter-card:after{inset:13px;border-color:#f8edef}
+.letter-card.show{transform:translateY(0) scale(1) rotateX(0);opacity:1;visibility:visible;z-index:6}
+.letter-card h2{font-size:25px;font-weight:normal;color:#bd6c89;margin:0 0 18px;position:relative;z-index:2}
+.page-area{position:relative;z-index:2;min-height:150px;display:grid;place-items:center;perspective:1000px}
+.letter-page{display:none;width:100%;font-family:"Times New Roman","Liberation Serif",serif;font-size:16px;line-height:1.9;letter-spacing:normal;word-spacing:normal;font-kerning:normal;min-height:130px;align-items:center;justify-content:center;padding:12px 4px;}
+.letter-page.active{display:flex;animation:pageIn .65s ease both}
+.letter-page.turn-out{animation:pageOut .28s ease both}
+@keyframes pageIn{from{opacity:0;transform:rotateY(-22deg) translateX(18px)}to{opacity:1;transform:rotateY(0) translateX(0)}}
+@keyframes pageOut{to{opacity:0;transform:rotateY(18deg) translateX(-14px)}}
+.page-nav{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.page-nav button{font-family:"Times New Roman","Liberation Serif",serif;letter-spacing:normal;word-spacing:normal;border:0;border-radius:22px;padding:9px 15px;background:#f2c2d2;color:#87445f;cursor:pointer}
+.page-nav button:disabled{opacity:.4;cursor:not-allowed}
+#pageNumber{font-size:12px;color:#a56b82;min-width:55px}
+.signature{position:relative;z-index:2;margin-top:15px;color:#bd6c89;font-style:italic;opacity:0;transition:opacity .8s}
+.signature.visible{opacity:1}
+#foldBtn{display:none;margin:16px auto 0;position:relative;z-index:4}
+#foldBtn.visible{display:inline-block;animation:pageIn .55s ease both}
+.letter-card.fold-away{transform:translateY(25px) scaleY(.04) rotateX(65deg);opacity:0;filter:blur(2px);pointer-events:none}
+/* Màn kết thúc: trái tim và lời ngỏ */
+.proposal-scene{position:absolute;inset:0;z-index:12;display:grid;place-items:center;opacity:0;visibility:hidden;transform:scale(.75);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1),visibility .8s;pointer-events:none}
+.proposal-scene.show{opacity:1;visibility:visible;transform:scale(1);pointer-events:auto}
+.proposal-heart{position:relative;color:#e96f9c;font-size:clamp(155px,30vw,245px);line-height:1;text-shadow:0 15px 35px #bd557744;animation:heartBeat 1.15s ease-in-out infinite}
+.proposal-message{position:absolute;top:43%;left:50%;width:min(300px,78vw);transform:translate(-50%,-50%);color:white;font-family:"Times New Roman","Liberation Serif",serif;font-size:clamp(19px,4vw,27px);line-height:1.4;text-shadow:0 2px 8px #a83e6b66;font-weight:bold}
+.proposal-yes{position:absolute;top:68%;left:50%;transform:translateX(-50%);pointer-events:auto;white-space:nowrap;font-size:15px}
+.accepted-scene{position:absolute;inset:0;z-index:14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 12px;background:#fff3f8f2;border:1px solid #fff9;border-radius:22px;opacity:0;visibility:hidden;transform:scale(.85);transition:opacity .7s,transform .7s,visibility .7s}
+.accepted-scene.show{opacity:1;visibility:visible;transform:scale(1)}
+.bouquet{display:block;width:min(90vw,560px);height:auto;max-height:58vh;object-fit:contain;filter:drop-shadow(0 18px 22px #a64c7040);animation:bouquetPop .95s cubic-bezier(.2,.8,.2,1) both;overflow:visible}
+.accepted-title{font-size:clamp(21px,4.5vw,30px);text-shadow:0 2px 12px #e6a4bb55;color:#ad5577;margin:0}
+@media(max-width:600px){.bouquet{width:94vw;max-height:52vh}}
+.memory-photos{display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,16px);width:100%;margin-top:5px}
+.memory-photo{width:min(25%,145px);padding:6px 6px 19px;background:white;box-shadow:0 7px 18px #87445c30;transform:rotate(var(--tilt))}
+.memory-photo img{display:block;width:100%;height:clamp(75px,13vw,115px);object-fit:cover;background:#f7e6ed}
+.memory-photo span{display:block;margin-top:5px;font-size:10px;color:#9a7180}
+@keyframes bouquetPop{from{opacity:0;transform:translateY(35px) scale(.55)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.accepted-scene{inset:8px;padding:14px 8px}.memory-photo{padding:4px 4px 15px}.memory-photo span{font-size:9px}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.09)}30%{transform:scale(1)}45%{transform:scale(1.06)}60%{transform:scale(1)}}
+/* Ảnh Polaroid bay quanh thư */
+.polaroid{position:absolute;width:104px;padding:7px 7px 22px;background:#fff;box-shadow:0 8px 20px #78435a35;z-index:8;opacity:0;transition:opacity .8s;animation:photoFloat 5s ease-in-out infinite;pointer-events:none}
+.polaroid img{display:block;width:100%;height:94px;object-fit:cover;background:#f7e6ed}
+.polaroid span{position:absolute;bottom:5px;left:0;width:100%;font:10px Georgia,serif;color:#9a7180}
+.polaroid.p1{left:3%;top:12%;transform:rotate(-12deg);animation-delay:-1s}
+.polaroid.p2{right:3%;top:13%;transform:rotate(11deg);animation-delay:-3s}
+.polaroid.p3{left:10%;bottom:8%;transform:rotate(8deg);animation-delay:-2s}
+.polaroid.p4{right:10%;bottom:7%;transform:rotate(-9deg);animation-delay:-4s}
+.stage.unlocked .polaroid{opacity:1}
+@keyframes photoFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -13px;rotate:3deg}}
+/* Nút điều khiển và nhạc */
+.controls{position:relative;z-index:4;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px auto 0}
+.controls button{font-size:13px;padding:10px 18px}
+#musicStatus{font-size:12px;color:#9b647a;margin-top:12px;min-height:18px}
+/* Tim và cánh hoa */
+.fall{position:fixed;top:-35px;z-index:15;pointer-events:none;animation:fallDown linear forwards;will-change:transform,opacity}
+@keyframes fallDown{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}10%{opacity:.9}100%{transform:translate3d(var(--drift),110vh,0) rotate(650deg);opacity:0}}
+.footer{position:relative;z-index:2;margin:25px auto 0;font-size:12px;color:#a56b82}
+@media(max-width:600px){#main{padding:28px 10px 50px}.stage{min-height:510px}.letter-card{width:min(390px,91vw);padding:30px 22px 24px}.polaroid{width:75px;padding:5px 5px 17px}.polaroid img{height:68px}.polaroid.p1{left:0;top:5%}.polaroid.p2{right:0;top:5%}.polaroid.p3{left:2%;bottom:5%}.polaroid.p4{right:2%;bottom:5%}.envelope-wrap{width:205px;height:140px}.letter-page{font-size:14px;line-height:1.8}.intro{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<!-- MÀN HÌNH MẬT KHẨU -->
+<section id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-photo">
+      <!-- Đổi photo1.jpg thành tên file ảnh bạn muốn hiển thị bên trái -->
+      <img src="photo1.jpg" alt="Kỷ niệm của chúng mình">
+    </div>
+    <div class="lock-pad-area">
+      <div class="lock-badge">♥</div>
+      <div class="lock-title">Nhập mật khẩu</div>
+      <div class="pin-dots" id="pinDots" aria-label="Trạng thái mật khẩu"></div>
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-num="1">1</button>
+        <button type="button" class="key-btn" data-num="2">2</button>
+        <button type="button" class="key-btn" data-num="3">3</button>
+        <button type="button" class="key-btn" data-num="4">4</button>
+        <button type="button" class="key-btn" data-num="5">5</button>
+        <button type="button" class="key-btn" data-num="6">6</button>
+        <button type="button" class="key-btn" data-num="7">7</button>
+        <button type="button" class="key-btn" data-num="8">8</button>
+        <button type="button" class="key-btn" data-num="9">9</button>
+        <div class="key-empty"></div>
+        <button type="button" class="key-btn" data-num="0">0</button>
+        <button type="button" class="key-del" id="delBtn" aria-label="Xóa số">
+          <svg viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg>
+        </button>
+      </div>
+      <div id="error" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WEBSITE CHÍNH -->
+<main id="main">
+  <header class="intro">
+    <h1>A Little Love Letter ♡</h1>
+    <p>Một chút dịu dàng dành riêng cho bạn</p>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="polaroid p1"><img src="photo1.jpg" alt="Kỷ niệm 1"><span>our memory ♡</span></div>
+    <div class="polaroid p2"><img src="photo2.jpg" alt="Kỷ niệm 2"><span>sweet day ♡</span></div>
+    <div class="polaroid p3"><img src="photo3.jpg" alt="Kỷ niệm 3"><span>little moments ♡</span></div>
+    <div class="polaroid p4"><img src="photo1.jpg" alt="Kỷ niệm 4"><span>just us ♡</span></div>
+
+    <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Mở phong bì">
+      <div class="envelope">
+        <div class="env-back"></div><div class="env-left"></div><div class="env-right"></div><div class="env-bottom"></div><div class="env-flap"></div><div class="seal">♥</div>
+      </div>
+      <div class="env-hint">Chạm vào phong bì để mở thư ♡</div>
+    </div>
+
+    <article class="letter-card" id="letter">
+      <h2>Dear You ♡</h2>
+      <div class="page-area" id="pageArea">
+        <div class="letter-page active">Có lẽ mình không giỏi nói những lời ngọt ngào, nhưng có một điều mình luôn muốn bạn biết.</div>
+        <div class="letter-page">Cảm ơn vì đã xuất hiện và mang đến những khoảnh khắc thật đáng nhớ.</div>
+        <div class="letter-page">Mong rằng mỗi ngày của bạn đều có thật nhiều niềm vui, bình yên và những điều dễ thương.</div>
+        <div class="letter-page">Hy vọng chúng ta sẽ còn tạo thêm nhiều kỷ niệm đẹp cùng nhau.</div>
+        <div class="letter-page">Dù hôm nay hay ngày mai, mong bạn luôn cảm nhận được rằng mình rất trân trọng bạn. ♡</div>
+      </div>
+      <div class="page-nav">
+        <button type="button" id="prevPage" disabled>← Trang trước</button>
+        <span id="pageNumber">1 / 5</span>
+        <button type="button" id="nextPage">Trang tiếp →</button>
+      </div>
+      <div class="signature" id="signature">With love, ♡</div>
+      <button type="button" class="pink-btn" id="foldBtn">Gấp thư lại ♡</button>
+    </article>
+
+    <div class="proposal-scene" id="proposalScene" aria-live="polite">
+      <div class="proposal-heart">♥</div>
+      <div class="proposal-message">Cậu làm người yêu tớ nhé!</div>
+      <button type="button" class="pink-btn proposal-yes" id="yesBtn">Đồng ý ♡</button>
+    </div>
+
+    <div class="accepted-scene" id="acceptedScene" aria-live="polite">
+      <img class="bouquet" src="photo4.jpg" alt="Bó hoa dành tặng cậu">
+      <h2 class="accepted-title">Mãi yêu cậu nhé ♡</h2>
+      <div class="memory-photos">
+        <div class="memory-photo" style="--tilt:-7deg"><img src="photo1.jpg" alt="Kỷ niệm 1"><span>memory 01 ♡</span></div>
+        <div class="memory-photo" style="--tilt:2deg"><img src="photo2.jpg" alt="Kỷ niệm 2"><span>memory 02 ♡</span></div>
+        <div class="memory-photo" style="--tilt:7deg"><img src="photo3.jpg" alt="Kỷ niệm 3"><span>memory 03 ♡</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="pink-btn" id="replayBtn">Đọc lại lá thư ↻</button>
+    <button class="pink-btn" id="musicBtn">Tạm dừng nhạc ♫</button>
+  </div>
+  <div id="musicStatus">Nhạc sẽ bắt đầu sau khi bạn mở khóa.</div>
+  <footer class="footer">Made with love ♡</footer>
+</main>
+
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+const PASSWORD = "161905"; // Mật khẩu mở website (tự động tạo số chấm tròn theo độ dài mật khẩu này)
+const lockScreen = document.getElementById("lockScreen");
+const main = document.getElementById("main");
+const pinDotsContainer = document.getElementById("pinDots");
+const error = document.getElementById("error");
+const envelope = document.getElementById("envelope");
+const stage = document.getElementById("stage");
+const letter = document.getElementById("letter");
+const bgMusic = document.getElementById("bgMusic");
+const musicStatus = document.getElementById("musicStatus");
+let enteredPin = "";
+let opened = false;
+
+// Tạo các chấm tròn tương ứng với độ dài mật khẩu
+for(let i = 0; i < PASSWORD.length; i++){
+  const dot = document.createElement("span");
+  dot.className = "pin-dot";
+  pinDotsContainer.appendChild(dot);
+}
+const dots = [...pinDotsContainer.querySelectorAll(".pin-dot")];
+
+function renderDots(){
+  dots.forEach((dot, idx) => dot.classList.toggle("filled", idx < enteredPin.length));
+}
+
+async function checkPin(){
+  if(enteredPin === PASSWORD){
+    error.textContent = "";
+    lockScreen.style.display = "none";
+    main.style.display = "block";
+    try{
+      await bgMusic.play();
+      musicStatus.textContent = "Đang phát nhạc ♫";
+    }catch(e){
+      musicStatus.textContent = "Nếu nhạc chưa phát, hãy bấm nút nhạc bên dưới.";
+    }
+    makeFallingThings();
+  }else{
+    error.textContent = "Mật khẩu chưa đúng, thử lại nhé!";
+    pinDotsContainer.classList.remove("shake");
+    void pinDotsContainer.offsetWidth;
+    pinDotsContainer.classList.add("shake");
+    setTimeout(()=>{
+      enteredPin = "";
+      renderDots();
+    }, 350);
+  }
+}
+
+function addDigit(digit){
+  if(enteredPin.length >= PASSWORD.length) return;
+  error.textContent = "";
+  enteredPin += digit;
+  renderDots();
+  if(enteredPin.length === PASSWORD.length){
+    setTimeout(checkPin, 180);
+  }
+}
+
+function deleteDigit(){
+  if(enteredPin.length === 0) return;
+  enteredPin = enteredPin.slice(0, -1);
+  renderDots();
+}
+
+document.querySelectorAll(".key-btn").forEach(btn => {
+  btn.addEventListener("click", () => addDigit(btn.dataset.num));
+});
+document.getElementById("delBtn").addEventListener("click", deleteDigit);
+
+// Hỗ trợ gõ trực tiếp bằng bàn phím máy tính
+document.addEventListener("keydown", e => {
+  if(lockScreen.style.display === "none") return;
+  if(e.key >= "0" && e.key <= "9") addDigit(e.key);
+  else if(e.key === "Backspace") deleteDigit();
+});
+
+function openLetter(){
+  if(opened) return;
+  opened = true;
+  envelope.classList.add("open");
+  stage.classList.add("unlocked");
+  setTimeout(()=>{
+    envelope.classList.add("hide");
+    letter.classList.add("show");
+    revealLines();
+  },650);
+}
+envelope.addEventListener("click", openLetter);
+envelope.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){e.preventDefault();openLetter();} });
+
+let currentPage = 0;
+const pages = [...document.querySelectorAll(".letter-page")];
+const prevPageBtn = document.getElementById("prevPage");
+const nextPageBtn = document.getElementById("nextPage");
+const pageNumber = document.getElementById("pageNumber");
+const signature = document.getElementById("signature");
+
+function updatePageButtons(){
+  prevPageBtn.disabled = currentPage === 0;
+  nextPageBtn.disabled = currentPage === pages.length - 1;
+  pageNumber.textContent = `${currentPage + 1} / ${pages.length}`;
+  signature.classList.toggle("visible", currentPage === pages.length - 1);
+  document.getElementById("foldBtn").classList.toggle("visible", currentPage === pages.length - 1);
+  nextPageBtn.textContent = currentPage === pages.length - 1 ? "Đã hết thư ♡" : "Trang tiếp →";
+}
+
+function changePage(direction){
+  const target = currentPage + direction;
+  if(target < 0 || target >= pages.length) return;
+  const oldPage = pages[currentPage];
+  oldPage.classList.add("turn-out");
+  setTimeout(()=>{
+    oldPage.classList.remove("active", "turn-out");
+    currentPage = target;
+    pages[currentPage].classList.add("active");
+    updatePageButtons();
+  },260);
+}
+
+prevPageBtn.addEventListener("click",()=>changePage(-1));
+nextPageBtn.addEventListener("click",()=>changePage(1));
+
+document.getElementById("foldBtn").addEventListener("click",()=>{
+  letter.classList.add("fold-away");
+  setTimeout(()=>{
+    document.getElementById("proposalScene").classList.add("show");
+  },650);
+});
+
+function revealLines(){
+  currentPage = 0;
+  pages.forEach((page,i)=>page.classList.toggle("active",i===0));
+  updatePageButtons();
+}
+
+document.getElementById("yesBtn").addEventListener("click",()=>{
+  document.getElementById("proposalScene").classList.remove("show");
+  document.getElementById("acceptedScene").classList.add("show");
+});
+
+document.getElementById("replayBtn").addEventListener("click",()=>{
+  if(!opened){openLetter();return;}
+  document.getElementById("acceptedScene").classList.remove("show");
+  document.getElementById("proposalScene").classList.remove("show");
+  letter.classList.remove("fold-away");
+  revealLines();
+});
+
+document.getElementById("musicBtn").addEventListener("click",async()=>{
+  if(bgMusic.paused){
+    try{await bgMusic.play();musicStatus.textContent="Đang phát nhạc ♫";document.getElementById("musicBtn").textContent="Tạm dừng nhạc ♫";}
+    catch(e){musicStatus.textContent="Không phát được nhạc. Kiểm tra file music.mp3 nhé.";}
+  }else{
+    bgMusic.pause();musicStatus.textContent="Nhạc đã tạm dừng.";document.getElementById("musicBtn").textContent="Phát nhạc ♫";
+  }
+});
+
+function makeFallingThings(){
+  const symbols=["♥","♡","✿","❀"];
+  setInterval(()=>{
+    if(document.hidden) return;
+    const item=document.createElement("span");
+    item.className="fall";
+    item.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    item.style.left=Math.random()*100+"vw";
+    item.style.fontSize=(12+Math.random()*13)+"px";
+    item.style.color=Math.random()>.5?"#d96f98":"#f0a9c2";
+    item.style.setProperty("--drift",(Math.random()*140-70)+"px");
+    const duration=6+Math.random()*5;
+    item.style.animationDuration=duration+"s";
+    document.body.appendChild(item);
+    setTimeout(()=>item.remove(),duration*1000+300);
+  },420);
+}
+</script>
+</body>
+</html>
